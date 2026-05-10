@@ -14,7 +14,7 @@ export default async function handler(req, res) {
         console.log("Received:", phone, amount);
 
         const response = await fetch(
-            "https://lipana.dev/api/request/stk",
+            ""https://api.lipana.dev/v1/mpesa/stkpush"",
             {
                 method: "POST",
 

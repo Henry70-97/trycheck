@@ -1,60 +1,56 @@
 export default async function handler(req, res) {
 
-    if(req.method !== "POST"){
+    if (req.method !== "POST") {
         return res.status(405).json({
-            message:"Method not allowed"
+            success: false,
+            message: "Method not allowed"
         });
     }
 
-    try{
+    try {
 
         const { phone, amount } = req.body;
+
+        console.log("Received:", phone, amount);
 
         const response = await fetch(
             "https://lipana.dev/api/request/stk",
             {
-                method:"POST",
+                method: "POST",
 
-                headers:{
-                    "Content-Type":"application/json",
-
-                    // Lipana publishable/secret key
+                headers: {
+                    "Content-Type": "application/json",
                     "Authorization":
                         `Bearer ${process.env.LIPANA_SECRET_KEY}`
                 },
 
-                body:JSON.stringify({
-
+                body: JSON.stringify({
                     phone: phone,
-
                     amount: amount,
-
-                    account_reference:"Deposit",
-
-                    transaction_desc:"Wallet Funding",
-
+                    account_reference: "Deposit",
+                    transaction_desc: "Wallet Funding",
                     callback_url:
-                        "https://yourdomain.vercel.app/api/callback"
-
+                        "https://YOURDOMAIN.vercel.app/api/callback"
                 })
             }
         );
 
-        const data = await response.json();
+        const text = await response.text();
+
+        console.log("Lipana Response:", text);
 
         return res.status(200).json({
-            success:true,
-            message:"STK Push Sent",
-            data:data
+            success: true,
+            message: text
         });
 
-    }catch(error){
+    } catch (error) {
+
+        console.log("ERROR:", error);
 
         return res.status(500).json({
-            success:false,
-            message:error.message
+            success: false,
+            message: error.message
         });
-
     }
-
 }
